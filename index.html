@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/manifest.json">
+
+<title>🏫 校园互助平台</title>
+<style>
+:root{--pri:#6366f1;--pri2:#818cf8;--bg:#f5f5f5;--card:#fff;--text:#333;--gray:#999;--red:#ef4444;--green:#22c55e;--orange:#f59e0b}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei',sans-serif;background:var(--bg);min-height:100vh}
+/* 登录页 */
+.login-bg{background:linear-gradient(135deg,#6366f1,#a855f7);display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login-box{background:white;border-radius:20px;padding:40px;width:90%;max-width:400px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-box h1{font-size:2.5em;margin-bottom:5px}.login-box h2{margin-bottom:20px}
+.login-box .fg{margin-bottom:14px;text-align:left}
+.login-box .fg input{width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:.95em}
+/* 导航 */
+.nav{background:var(--pri);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.nav h1{font-size:1.3em}.nav .user{display:flex;align-items:center;gap:8px;cursor:pointer}
+.nav .avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.3em}
+.nav .user-dropdown{position:relative;display:flex;align-items:center;gap:8px;cursor:pointer}
+.nav .dropdown-menu{position:absolute;top:44px;right:0;background:#fff;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.2);min-width:200px;padding:15px;z-index:300;display:none;color:#333}
+.nav .dropdown-menu.show{display:block}
+.nav .dropdown-menu .dm-avatar{width:50px;height:50px;border-radius:50%;background:#e8e8ff;display:flex;align-items:center;justify-content:center;font-size:2em;margin:0 auto 10px;overflow:hidden}
+.nav .dropdown-menu .dm-name{text-align:center;font-weight:bold;margin-bottom:2px}
+.nav .dropdown-menu .dm-school{text-align:center;color:var(--gray);font-size:.8em;margin-bottom:12px}
+.nav .dropdown-menu .dm-item{padding:8px 12px;border-radius:6px;cursor:pointer;font-size:.9em;transition:background .2s;color:var(--text)}
+.nav .dropdown-menu .dm-item:hover{background:#f0f0f0}
+.nav .dropdown-menu .dm-item.red{color:var(--red)}
+.nav .dropdown-menu hr{border:none;border-top:1px solid #eee;margin:5px 0}
+.main{max-width:800px;margin:0 auto;padding:15px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.cat{padding:6px 16px;border-radius:20px;background:var(--card);border:1px solid #e0e0e0;cursor:pointer;font-size:.85em;transition:all .2s;white-space:nowrap;user-select:none}
+.cat:hover,.cat.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+.task-card{background:var(--card);border-radius:12px;padding:18px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);cursor:pointer;transition:all .2s}
+.task-card:hover{box-shadow:0 4px 15px rgba(0,0,0,.1);transform:translateY(-1px)}
+.task-card .thd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.task-card .pav{width:32px;height:32px;border-radius:50%;background:#e8e8ff;display:flex;align-items:center;justify-content:center;font-size:1em;overflow:hidden}
+.task-card .pnm{font-size:.85em;color:var(--gray)}.task-card .badge{font-size:.75em;padding:2px 10px;border-radius:10px;background:#e8e8ff;color:var(--pri)}
+.task-card .ttl{font-size:1.05em;font-weight:bold;margin-bottom:5px}.task-card .dsc{color:var(--gray);font-size:.85em;margin-bottom:8px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.task-card .tft{display:flex;justify-content:space-between;align-items:center;font-size:.8em;color:var(--gray)}.task-card .rwd{color:var(--orange);font-weight:bold}
+.sts-open{background:#e0f2fe;color:#0369a1;font-size:.75em;padding:3px 10px;border-radius:10px}.sts-accepted{background:#fef3c7;color:#92400e;font-size:.75em;padding:3px 10px;border-radius:10px}.sts-done{background:#dcfce7;color:#166534;font-size:.75em;padding:3px 10px;border-radius:10px}
+.fab{position:fixed;bottom:25px;right:25px;width:56px;height:56px;border-radius:50%;background:var(--pri);color:#fff;border:none;font-size:1.8em;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,.4);transition:all .2s;z-index:99}
+.fab:hover{transform:scale(1.1)}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:200}
+.modal{background:var(--card);border-radius:16px;padding:25px;width:92%;max-width:520px;max-height:85vh;overflow-y:auto}
+.modal h3{margin-bottom:15px}
+.fg{margin-bottom:14px}.fg label{display:block;margin-bottom:5px;font-weight:bold;font-size:.9em}.fg input,.fg select,.fg textarea{width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:.95em;font-family:inherit}.fg textarea{resize:vertical;min-height:60px}
+.btn{display:inline-block;padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-size:.9em;font-weight:bold;transition:all .2s}
+.btn-pri{background:var(--pri);color:#fff}.btn-pri:hover{background:var(--pri2)}.btn-out{background:#fff;border:2px solid var(--pri);color:var(--pri)}.btn-out:hover{background:var(--pri);color:#fff}
+.btn-red{background:var(--red);color:#fff}.btn-green{background:var(--green);color:#fff}.btn-sm{padding:6px 14px;font-size:.8em}.btn-group{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.chat-box{border:1px solid #eee;border-radius:10px;padding:10px;max-height:250px;overflow-y:auto;background:#fafafa;margin:10px 0}
+.chat-msg{margin-bottom:8px}.chat-msg.me{text-align:right}.chat-msg .bubble{display:inline-block;padding:8px 14px;border-radius:14px;max-width:80%;font-size:.9em}.chat-msg.me .bubble{background:var(--pri);color:#fff;border-bottom-right-radius:4px}.chat-msg.other .bubble{background:#e8e8e8;border-bottom-left-radius:4px}.chat-msg .time{font-size:.7em;color:var(--gray);margin-top:2px}
+.chat-send{display:flex;gap:8px;margin-top:10px}.chat-send input{flex:1;padding:10px;border:1px solid #ddd;border-radius:20px;font-size:.9em}.chat-send button{padding:8px 20px;border-radius:20px;background:var(--pri);color:#fff;border:none;cursor:pointer}
+.tabs{display:flex;gap:3px;margin-bottom:15px;width:100%}.tab{flex:1;text-align:center;padding:14px 0;border-radius:10px 10px 0 0;background:#e0e0e0;cursor:pointer;font-size:1.05em;font-weight:bold;user-select:none;transition:all .2s}.tab.active{background:var(--pri);color:#fff}
+.stars{font-size:2em;cursor:pointer;display:flex;gap:5px}.stars span{color:#ddd}.stars span.on{color:#f59e0b}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:12px 30px;border-radius:8px;font-weight:bold;z-index:999;animation:toastFade 2s forwards}
+.toast-ok{background:#22c55e;color:#fff}.toast-err{background:#ef4444;color:#fff}@keyframes toastFade{0%{opacity:0;top:0}15%{opacity:1;top:20px}75%{opacity:1;top:20px}100%{opacity:0;top:0}}
+@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.link{color:var(--pri);cursor:pointer;font-size:.9em}.link:hover{text-decoration:underline}
+.w-full{width:100%}
+</style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div id="loginPage" class="login-bg">
+<div class="login-box">
+<h1>🏫</h1><h2>校园互助平台</h2>
+<p style="color:var(--gray);margin-bottom:15px;font-size:.9em">本校同学互帮互助</p>
+<div id="loginFm">
+<div class="fg"><div style="display:flex"><input id="lUser" placeholder="用户名" style="flex:1;border-radius:8px 0 0 8px"><select id="lUserSelect" style="width:40px;padding:0;border:1px solid #ddd;border-left:none;border-radius:0 8px 8px 0;font-size:1.2em;cursor:pointer;background:#f8f8f8;appearance:none;text-align:center" onchange="onUserSelect()"><option value="">▾</option></select></div></div>
+<div class="fg"><input id="lPwd" type="password" placeholder="密码"></div>
+<div class="fg" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="lRemember" style="width:auto"><label style="margin:0;font-weight:normal;font-size:.9em">记住密码</label></div>
+<button class="btn btn-pri w-full" onclick="login()">登录</button>
+<p style="margin-top:8px;color:var(--gray)"><span class="link" onclick="showReg()">没有账号？注册 →</span></p>
+</div>
+<div id="regFm" style="display:none">
+<div class="fg"><label>🏫 选择学校</label><select id="rProvince" onchange="loadSchools()"><option value="">选择省份（港/澳/台除外）</option><option>北京市</option><option>天津市</option><option>河北省</option><option>山西省</option><option>内蒙古自治区</option><option>辽宁省</option><option>吉林省</option><option>黑龙江省</option><option>上海市</option><option>江苏省</option><option>浙江省</option><option>安徽省</option><option>福建省</option><option>江西省</option><option>山东省</option><option>河南省</option><option>湖北省</option><option>湖南省</option><option>广东省</option><option>广西壮族自治区</option><option>海南省</option><option>重庆市</option><option>四川省</option><option>贵州省</option><option>云南省</option><option>西藏自治区</option><option>陕西省</option><option>甘肃省</option><option>青海省</option><option>宁夏回族自治区</option><option>新疆维吾尔自治区</option></select><select id="rSchool" style="margin-top:5px"><option value="">先选择省份</option></select></div>
+<div class="fg"><input id="rSid" placeholder="学号"></div>
+<div class="fg"><input id="rUser" placeholder="用户名"></div>
+<div class="fg"><input id="rPwd" type="password" placeholder="密码（至少4位）"></div>
+<button class="btn btn-pri w-full" onclick="register()">注册</button>
+<p style="margin-top:15px;color:var(--gray)"><span class="link" onclick="showLogin()">← 返回登录</span></p>
+</div>
+
+</div></div>
+
+<!-- 主页面 -->
+<div id="mainPage" style="display:none">
+<div class="nav"><h1>🏫 校园互助</h1><div class="user-dropdown" onclick="toggleDropdown(event)"><span style="font-size:.85em"><span id="myNick"></span><span id="mySchool" style="font-size:.75em;opacity:.7;margin-left:5px"></span></span><div class="avatar" id="myAvatar">👨‍💻</div>
+<div class="dropdown-menu" id="dropdownMenu">
+<div class="dm-avatar" id="dmAvatar">👨‍💻</div>
+<div class="dm-name" id="dmName"></div>
+<div class="dm-school" id="dmSchool"></div>
+<hr>
+<div class="dm-item" onclick="showProfile()">👤 个人信息</div>
+<div class="dm-item" onclick="showMyOrders()">📋 我的订单</div>
+<hr>
+<div class="dm-item" onclick="showCredit()">⭐ 信誉系统</div>
+<div class="dm-item" onclick="showComplaints()">📋 我的投诉</div>
+<hr>
+<div class="dm-item" onclick="showAgreement()">📜 平台协议</div>
+<hr>
+<div class="dm-item red" onclick="logout()">🚪 退出登录</div>
+</div></div></div>
+<div class="main">
+<div class="tabs"><div class="tab active" onclick="setTab('all',this)">📋 任务</div><div class="tab" onclick="setTab('forum',this)">💬 论坛</div><div class="tab" onclick="setTab('msg',this)">✉️ 消息</div></div>
+<div style="margin:10px 0"><input id="searchInput" placeholder="🔍 搜索任务..." style="width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:10px;font-size:.95em" oninput="searchTasks()"></div>
+<div class="cats" id="statusCats"></div>
+<div class="cats" id="cats"></div>
+<div id="taskList">加载中...</div>
+</div>
+</div>
+
+<div id="modalBox"></div><div id="toastBox"></div>
+
+<script>
+const API = '';
+let token = localStorage.getItem('token')||'';
+let myInfo = null;
+let curCat = '', curTab = 'all';
+let _rateScore = 0;
+
+// 启动
+document.getElementById('loginPage').style.display='flex';
+if(!token||token==='null'){token='';localStorage.removeItem('token')}
+setTimeout(loadLoginHistory,50)
+
+var _loggingIn=false;
+async function login(){
+    if(_loggingIn)return;
+    var btn=document.querySelector('#loginFm .btn-pri');
+    showLoginSpinner(btn);
+    var uname=g('lUser'),pwd=g('lPwd');
+    if(!uname){resetLoginBtn(btn);return toast('请输入用户名','err')}
+    if(!pwd){resetLoginBtn(btn);return toast('请输入密码','err')}
+    var ok=false;
+    try{
+        var r=await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:uname,password:pwd})});
+        var txt=await r.text();
+        try{var d=JSON.parse(txt)}catch(e){}
+        if(d&&d.ok){
+            var remember=document.getElementById('lRemember').checked;
+            saveLoginHistory(uname,pwd,d.data.user.nickname,remember);
+            token=d.data.token;localStorage.setItem('token',token);_loggingIn=false;checkLogin()
+        }else{toast(d&&d.msg||'登录失败','err')}
+    }catch(e){toast('无法连接服务器，请确认已执行 python3 server.py','err')}
+    if(!ok)resetLoginBtn(btn);
+}
+function resetLoginBtn(btn){btn.innerHTML='登录';btn.disabled=false;_loggingIn=false}
+function showLoginSpinner(btn){_loggingIn=true;btn.textContent='登录中...';btn.disabled=true}
+async function register(){
+    const body={username:g('rUser'),student_id:g('rSid'),password:g('rPwd'),school:g('rSchool')};
+    if(!body.school)return toast('请选择学校','err');
+    if(!body.username)return toast('请输入用户名','err');
+    if(body.password.length<4)return toast('密码至少4位','err');
+    const r=await fetch(API+'/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.ok){
+        toast('注册成功！请登录','ok');
+        document.getElementById('lUser').value = body.username;
+        showLogin();
+    }else{
+        toast(d.msg,'err')
+    }
+}
+async function checkLogin(){
+    if(!token){return}
+    try{
+        var r=await fetch(API+'/api/myinfo',{headers:{'Authorization':'Bearer '+token}});
+        if(r.status===401){token='';localStorage.removeItem('token');return}
+        var d=await r.json();
+        if(d.ok){myInfo=d.data;showMain()}
+    }catch(e){}
+}
+async function showMain(){
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('mainPage').style.display='block';
+    updateNavUI();
+    document.title = (myInfo.school||'校园')+'互助-CampusHelper';
+    setTimeout(loadTasks,10);
+}
+async function pollNotify(){
+    try{var r=await fetch(API+'/api/notify',{headers:{'Authorization':'Bearer '+token}});var d=await r.json();
+    if(d.ok){var n=d.data.total,badge=document.getElementById('notifyBadge');
+    if(n>0){badge.style.display='inline';badge.textContent=n}else{badge.style.display='none'}
+    document.getElementById('myTabDot').style.display=d.data.unread_msg>0?'inline':'none'}}catch(e){}
+}
+function updateNavUI(){
+    document.getElementById('myNick').textContent=myInfo.nickname;
+    document.getElementById('mySchool').textContent=myInfo.school?'🏫 '+myInfo.school:'';
+    var av=myInfo.avatar||'👨‍💻';
+    ['myAvatar','dmAvatar'].forEach(function(id){
+        var el=document.getElementById(id);
+        if(av.startsWith('<img>')){
+            el.textContent='';
+            el.style.background='transparent';
+            el.style.overflow='hidden';
+            el.innerHTML='<img src="'+av.slice(5)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+        }else{
+            el.textContent=av;
+            el.style.background='rgba(255,255,255,.2)';
+            el.innerHTML='';
+        }
+    });
+    document.getElementById('dmName').textContent=myInfo.nickname;
+    document.getElementById('dmSchool').textContent=myInfo.school||'';
+}
+function toggleDropdown(e){e.stopPropagation();var d=document.getElementById('dropdownMenu');d.classList.toggle('show')}
+document.addEventListener('click',function(){var m=document.getElementById('dropdownMenu');if(m)m.classList.remove('show')})
+
+function uploadBg(input){
+    var file=input.files[0];if(!file)return;
+    if(file.size>50*1024*1024){toast('图片不能超过50MB','err');return}
+    var reader=new FileReader();
+    reader.onload=function(ev){myInfo.bg=ev.target.result;saveAvatarToServer();editProfile();toast('背景已更新！','ok')};
+    reader.readAsDataURL(file);
+}
+function uploadAvatar(input){
+    var file=input.files[0];if(!file)return;
+    if(file.size>50*1024*1024){toast('图片不能超过50MB','err');return}
+    var reader=new FileReader();
+    reader.onload=function(ev){
+        myInfo.avatar='<img>'+ev.target.result;
+        saveAvatarToServer();
+        updateNavUI();showProfile();toast('头像已更新！','ok');
+    };
+    reader.readAsDataURL(file);
+}
+async function setAvatar(e){
+    myInfo.avatar=e;
+    saveAvatarToServer();
+    updateNavUI();showProfile();toast('头像已更新！','ok');
+}
+async function saveAvatarToServer(){
+    await fetch(API+'/api/profile/save',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({nickname:myInfo.nickname,phone:myInfo.phone||'',dormitory:myInfo.dormitory||'',gender:myInfo.gender||'',avatar:myInfo.avatar,bg:myInfo.bg||''})});
+}
+function showAgreement(){
+    document.getElementById('dropdownMenu').classList.remove('show');
+    document.getElementById('modalBox').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal"><h3>📜 校园互助平台协议</h3><div style="max-height:400px;overflow-y:auto;line-height:1.8;font-size:.9em;color:var(--text)"><p><b>一、总则</b></p><p>校园互助平台旨在为本校同学提供便捷的互助服务。使用本平台即表示同意以下条款。</p><p style="margin-top:10px"><b>二、用户义务</b></p><p>1. 发布任务信息必须真实准确<br>2. 不得发布违法违规内容<br>3. 接单后应按时完成任务<br>4. 尊重其他用户，文明交流</p><p style="margin-top:10px"><b>三、交易规则</b></p><p>1. 报酬以人民币结算，单位为元<br>2. 完成任务后双方确认结单<br>3. 信誉分低于60分接单无报酬<br>4. 连续3次取消订单扣5分信誉分</p><p style="margin-top:10px"><b>四、投诉机制</b></p><p>1. 用户可对未履约行为进行投诉<br>2. 平台核实后将进行处理<br>3. 恶意投诉将影响自身信誉</p><p style="margin-top:10px"><b>五、隐私保护</b></p><p>1. 平台仅收集必要信息（昵称、学校、联系方式）<br>2. 用户个人信息仅用于平台内互助匹配<br>3. 未经用户同意不向第三方提供个人信息<br>4. 用户可随时编辑或删除个人资料</p><p style="margin-top:10px"><b>六、安全提醒</b></p><p>1. 建议在校园内公共场所进行线下交接<br>2. 贵重物品交易请保留凭证<br>3. 如遇可疑行为请立即投诉<br>4. 切勿向陌生人透露银行卡密码等敏感信息<br>5. 女生夜间接单建议结伴同行</p><p style="margin-top:10px"><b>七、违规处理</b></p><p>1. 发布虚假信息：警告并删除任务扣5分<br>2. 恶意骚扰他人：永久封禁账号<br>3. 利用平台商业推广：删除内容并警告<br>4. 多次被投诉且查实：信誉分清零并限制功能<br>5. 传播违法信息：封禁并报告学校保卫处</p><p style="margin-top:10px"><b>八、免责声明</b></p><p>本平台仅提供信息撮合服务，不对交易结果承担法律责任。用户之间产生的纠纷应友好协商解决。因不可抗力（如网络故障、自然灾害等）导致的服务中断，平台不承担责任。平台保留对协议条款的最终解释权和修改权。</p><p style="margin-top:10px;color:var(--gray)">最后更新：2026年6月 | 重庆邮电大学校园互助平台</p></div><div class="btn-group" style="justify-content:center;margin-top:15px"><button class="btn btn-out" onclick="c()">关闭</button></div></div></div>';
+}
+async function showComplaints(){
+    document.getElementById('dropdownMenu').classList.remove('show');
+    loadMyComplaints();
+}
+async function loadMyComplaints(){
+    const r=await fetch(API+'/api/complaints',{headers:{'Authorization':'Bearer '+token}});
+    const d=await r.json();
+    var myTasks=[],helpTasks=[];
+    // 获取与我相关的任务
+    const tr=await fetch(API+'/api/tasks?status=&my=1',{headers:{'Authorization':'Bearer '+token}});
+    const td=await tr.json();
+    var tasks=(td.data||[]).filter(function(t){return t.status==='accepted'||t.status==='done'});
+    myTasks=tasks.filter(function(t){return t.publisher_id===myInfo.user_id});
+    helpTasks=tasks.filter(function(t){return t.helper_id===myInfo.user_id});
+    var html='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal" style="max-width:600px"><h3>📋 我的投诉</h3>';
+    // 已有投诉
+    if(d.data&&d.data.length){
+        html+='<h4 style="margin-top:10px">已提交的投诉</h4>';
+        d.data.forEach(function(c){
+            html+='<div style="background:#f8f8f8;border-radius:8px;padding:10px;margin:5px 0;font-size:.85em"><b>任务：</b>'+c.task_title+'<br><b>被投诉人：</b>'+c.target_name+'<br><b>原因：</b>'+c.reason+'<br><b>状态：</b>'+(c.status==='pending'?'处理中':'已处理')+'</div>';
+        });
+    }else{html+='<p style="color:var(--gray);text-align:center;padding:10px">暂无投诉记录</p>'}
+    // 发起新投诉
+    html+='<h4 style="margin-top:15px">发起投诉</h4><div class="fg"><label>选择任务</label><select id="compTask" onchange="onCompTaskChange()"><option value="">选择任务</option>';
+    tasks.forEach(function(t){
+        var other=t.publisher_id===myInfo.user_id?t.help_name:t.pub_name;
+        html+='<option value="'+t.task_id+'" data-target="'+(t.publisher_id===myInfo.user_id?t.helper_id:t.publisher_id)+'" data-name="'+other+'">'+t.title+' - '+other+'</option>';
+    });
+    html+='</select></div><div class="fg"><label>投诉原因</label><select id="compReason"><option value="">选择原因</option><option>未按时完成任务</option><option>恶意取消订单</option><option>态度恶劣/骚扰</option><option>虚假信息</option><option>其他</option></select></div><div class="fg"><label>详细说明</label><textarea id="compDetail"></textarea></div><button class="btn btn-red w-full" onclick="submitComplaint()">提交投诉</button><div class="btn-group" style="justify-content:center;margin-top:10px"><button class="btn btn-out" onclick="c()">关闭</button></div></div></div>';
+    document.getElementById('modalBox').innerHTML=html;
+}
+function onCompTaskChange(){
+    var sel=document.getElementById('compTask');if(!sel)return;
+    var opt=sel.options[sel.selectedIndex];
+    if(opt&&opt.dataset.name){
+        document.getElementById('compReason').previousElementSibling.textContent='投诉 @'+opt.dataset.name;
+    }
+}
+async function submitComplaint(){
+    var sel=document.getElementById('compTask');
+    if(!sel||!sel.value)return toast('请选择任务','err');
+    var reason=document.getElementById('compReason').value;
+    if(!reason)return toast('请选择投诉原因','err');
+    var tid=parseInt(sel.value);
+    var opt=sel.options[sel.selectedIndex];
+    var targetId=parseInt(opt.dataset.target);
+    var detail=document.getElementById('compDetail')?.value||'';
+    const r=await fetch(API+'/api/complaint/add',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task_id:tid,target_id:targetId,reason:reason,detail:detail})});
+    const d=await r.json();toast(d.msg,d.ok?'ok':'err');if(d.ok)c()
+}
+async function showUserInfo(uid){
+    const r=await fetch(API+'/api/user/'+uid,{headers:{'Authorization':'Bearer '+token}});
+    const d=await r.json();
+    if(!d.ok)return toast('无法查看用户信息','err');
+    var u=d.data;
+    var av=u.avatar||'😊';
+    var avHtml=av.startsWith('<img>')?'<img src="'+av.slice(5)+'" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)">':'<span style="font-size:2.5em">'+av+'</span>';
+    var bgStyle=u.bg?'background-image:url('+u.bg+');background-size:cover;background-position:center':'background:linear-gradient(135deg,#6366f1,#a855f7)';
+    var pts=u.points||80;
+    var ptColor=pts>=80?'#22c55e':(pts>=60?'#f59e0b':'#ef4444');
+    document.getElementById('modalBox').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal" style="max-width:420px;padding:0;overflow:hidden"><div style="height:200px;'+bgStyle+';position:relative"></div><div style="text-align:center;margin-top:-35px;position:relative;z-index:1">'+avHtml+'</div><div style="text-align:center;padding:10px 25px 20px"><h3 style="margin:5px 0">'+u.nickname+'</h3><p style="color:var(--gray);font-size:.9em">🏫 '+u.school+' | '+(u.gender||'未设置')+'</p><div style="margin:8px 0"><span style="color:'+ptColor+';font-size:1.1em">⭐ '+pts+'分</span></div><div style="display:flex;justify-content:center;gap:30px;margin:10px 0"><div><b>'+u.pub_count+'</b><br><span style="color:var(--gray);font-size:.85em">发布</span></div><div><b>'+u.help_count+'</b><br><span style="color:var(--gray);font-size:.85em">完成</span></div></div>'+(uid==myInfo.user_id?'':'<button class="btn btn-pri" style="width:100%;margin-bottom:8px" onclick="c();sendMsgToUser('+uid+',\''+u.nickname+'\')">💬 发消息</button>')+'<button class="btn btn-out" style="width:100%" onclick="c()">关闭</button></div></div></div>';
+}
+function sendMsgToUser(uid,name){
+    document.getElementById('modalBox').innerHTML='';
+    openChat(uid,name);
+}
+
+var _myOrderTab='all';
+function showMyOrders(){
+    document.getElementById('dropdownMenu').classList.remove('show');
+    _myOrderTab='all';loadMyOrders();
+}
+async function loadMyOrders(){
+    const r=await fetch(API+'/api/tasks?status=&my=1',{headers:{'Authorization':'Bearer '+token}});
+    const d=await r.json();
+    var tasks=(d.data||[]).filter(function(t){if(_myOrderTab==='pub')return t.publisher_id===myInfo.user_id;if(_myOrderTab==='help')return t.helper_id===myInfo.user_id;return t.publisher_id===myInfo.user_id||t.helper_id===myInfo.user_id});
+    tasks.sort(function(a,b){return b.task_id-a.task_id});
+    var sm={open:'待接单',accepted:'已接单',done:'已完成',cancelled:'已取消'};
+    var sc={open:'sts-open',accepted:'sts-accepted',done:'sts-done',cancelled:'sts-cancelled'};
+    var html='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal" style="max-width:650px;max-height:85vh;overflow-y:auto"><h3>📋 我的订单</h3><div class="tabs" style="margin-bottom:15px"><div class="tab'+( _myOrderTab==='all'?' active':'')+'" style="flex:1;text-align:center" onclick="_myOrderTab=\'all\';loadMyOrders()">全部</div><div class="tab'+( _myOrderTab==='pub'?' active':'')+'" style="flex:1;text-align:center" onclick="_myOrderTab=\'pub\';loadMyOrders()">我发出的</div><div class="tab'+( _myOrderTab==='help'?' active':'')+'" style="flex:1;text-align:center" onclick="_myOrderTab=\'help\';loadMyOrders()">我接收的</div></div>';
+    if(!tasks.length){html+='<div style="text-align:center;color:var(--gray);padding:30px">📭 暂无订单</div>'}
+    else{tasks.forEach(function(t){var isPub=t.publisher_id===myInfo.user_id,isHlp=t.helper_id===myInfo.user_id,actBtns='';
+        if(t.status==='open'&&!isPub)actBtns='<button class="btn btn-pri btn-sm" onclick="event.stopPropagation();accept('+t.task_id+')">🤝 接单</button>';
+        if(t.status==='accepted'){if(isPub||isHlp)actBtns='<button class="btn btn-green btn-sm" onclick="event.stopPropagation();done('+t.task_id+')">✅ 结单</button> <button class="btn btn-red btn-sm" onclick="event.stopPropagation();cancel('+t.task_id+')">❌ 取消</button> <button class="btn btn-out btn-sm" onclick="event.stopPropagation();detail('+t.task_id+')">💬 聊天</button>';else actBtns='<span style="color:var(--gray);font-size:.8em">已被他人接单</span>'}
+        if(t.status==='open'&&isPub)actBtns='<button class="btn btn-red btn-sm" onclick="event.stopPropagation();cancel('+t.task_id+')">❌ 取消</button>';
+        if(t.status==='cancelled'&&(isPub||isHlp))actBtns='<button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteTask('+t.task_id+')">🗑️ 删除</button>';
+        if(t.status==='done'&&(isPub||isHlp))actBtns='<button class="btn btn-out btn-sm" onclick="event.stopPropagation();detail('+t.task_id+')">⭐ 评价</button> <button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteTask('+t.task_id+')">🗑️ 删除</button>';
+        html+='<div class="task-card" onclick="detail('+t.task_id+')"><div class="thd"><div class="pav" style="overflow:hidden">'+((t.pub_avatar||'😊').startsWith('<img>')?'<img src="'+(t.pub_avatar||'😊').slice(5)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':(t.pub_avatar||'😊'))+'</div><span class="pnm">'+t.pub_name+'</span><span class="badge">'+t.category+'</span><span style="margin-left:auto;font-size:.75em" class="'+sc[t.status]+'">'+sm[t.status]+'</span></div><div class="ttl">'+t.title+'</div><div class="dsc">'+(t.description||'')+(t.help_name?'<span style="color:var(--green)"> 🤝 '+t.help_name+'</span>':'')+'</div><div class="tft"><span>📍 '+(t.location||'不限')+'</span><span class="rwd">💰 '+t.reward+'</span><span>🕐 '+(t.create_time||t.time||'').substring(5,16)+'</span>'+(t.deadline?'<span>⏰ '+t.deadline+'</span>':'')+'</div>'+(actBtns?'<div class="btn-group" style="margin-top:8px">'+actBtns+'</div>':'')+'</div>';
+    })}
+    html+='<div class="btn-group" style="justify-content:center;margin-top:10px"><button class="btn btn-out" onclick="c()">关闭</button></div></div></div>';
+    document.getElementById('modalBox').innerHTML=html;
+}
+function showProfile(){
+    document.getElementById('dropdownMenu').classList.remove('show');
+    var av=myInfo.avatar||'👨‍💻';
+    var avHtml=av.startsWith('<img>')?'<img src="'+av.slice(5)+'" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.2)">':'<span style="font-size:3em">'+av+'</span>';
+    var pts=myInfo.points||80;
+    var ptColor=pts>=80?'#22c55e':(pts>=60?'#f59e0b':'#ef4444');
+    document.getElementById('modalBox').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal" style="max-width:450px;padding:0;overflow:hidden"><div id="profileView"><div id="profileBg" style="height:200px;position:relative;background-size:cover;background-position:center;'+(myInfo.bg?'background-image:url('+myInfo.bg+')':'background:linear-gradient(135deg,#6366f1,#a855f7)')+'"><button class="btn btn-out" style="position:absolute;top:10px;right:10px;color:#fff;border-color:#fff;font-size:.8em;padding:4px 12px" onclick="editProfile()">✏️ 编辑</button></div><div style="text-align:center;margin-top:-40px;position:relative;z-index:1">'+avHtml+'</div><div style="text-align:center;padding:10px 25px 20px"><h3 style="margin:5px 0">'+(myInfo.nickname||'')+'</h3><p style="color:var(--gray);font-size:.9em">🏫 '+(myInfo.school||'')+'</p><div style="margin:8px 0"><span style="color:'+ptColor+';font-size:1.1em">⭐ '+pts+'分</span></div><div style="text-align:left;margin-top:15px;font-size:.9em"><div style="background:#f5f5f5;padding:10px;border-radius:8px;margin-bottom:6px"><span style="color:var(--gray)">📱 手机</span><br>'+(myInfo.phone||'未设置')+'</div><div style="background:#f5f5f5;padding:10px;border-radius:8px;margin-bottom:6px"><span style="color:var(--gray)">👤 性别</span><br>'+(myInfo.gender||'未设置')+'</div><div style="background:#f5f5f5;padding:10px;border-radius:8px"><span style="color:var(--gray)">🏠 宿舍</span><br>'+(myInfo.dormitory||'未设置')+'</div></div><button class="btn btn-out" style="width:100%;margin-top:15px" onclick="c()">关闭</button></div></div></div></div>';
+}
+function showCredit(){
+    var pts=myInfo.points||80,cnt=myInfo.cancel_count||0;
+    var color=pts>=80?'#22c55e':(pts>=60?'#f59e0b':'#ef4444');
+    var status=pts>=80?'优秀':(pts>=60?'正常':'危险');
+    var msg='';
+    if(pts>=80) msg='信誉优秀，接单有报酬！';
+    else if(pts>=60) msg='信誉正常，接单有报酬。';
+    else msg='⚠️ 信誉分低于60，接单没有报酬！请先完成任务提高信誉。';
+    document.getElementById('modalBox').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal"><h3>⭐ 信誉系统</h3><div style="text-align:center;padding:20px"><div style="font-size:3em;color:'+color+'">⭐</div><div style="font-size:2em;font-weight:bold;color:'+color+';margin:10px 0">'+pts+' 分</div><div style="font-size:1.2em;color:'+color+'">'+status+'</div><div style="color:var(--gray);margin-top:10px">'+msg+'</div></div><div style="background:#f8f8f8;border-radius:8px;padding:15px;margin:15px 0"><p style="margin-bottom:8px">📋 信誉规则：</p><p style="font-size:.85em;color:var(--gray);line-height:1.8">✅ 完成任务 → +1分（上限100）<br>❌ 连续3次取消 → -5分<br>🌟 初始80分<br>⚠️ 低于60分接单无报酬<br>🔒 低于60分发布任务无报酬</p></div><p style="font-size:.85em;color:var(--gray)">连续取消次数：'+cnt+' 次</p><div class="btn-group" style="justify-content:center;margin-top:15px"><button class="btn btn-out" onclick="c()">关闭</button></div></div></div>';
+    document.getElementById('dropdownMenu').classList.remove('show');
+}
+function editProfile(){
+    var g=myInfo.gender||'';
+    document.getElementById('modalBox').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal"><h3>✏️ 编辑资料</h3><div class="fg"><label>背景图</label><div style="display:flex;align-items:center;gap:10px"><label class="btn btn-out" style="cursor:pointer">📁 上传<input type="file" accept="image/*" onchange="uploadBg(this)" style="display:none"></label><span style="font-size:.8em;color:var(--gray)">限50MB</span></div></div><div class="fg"><label>头像</label><div style="display:flex;align-items:center;gap:10px"><label class="btn btn-out" style="cursor:pointer">📁 上传<input type="file" accept="image/*" onchange="uploadAvatar(this)" style="display:none"></label><span style="font-size:.8em;color:var(--gray)">限50MB</span></div></div><div class="fg"><label>昵称</label><input id="epNick" value="'+(myInfo.nickname||'')+'"></div><div class="fg"><label>手机号</label><input id="epPhone" value="'+(myInfo.phone||'')+'"></div><div class="fg"><label>性别</label><select id="epGender"><option value=""'+(g?'':' selected')+'>未设置</option><option value="男"'+(g==='男'?' selected':'')+'>男</option><option value="女"'+(g==='女'?' selected':'')+'>女</option></select></div><div class="fg"><label>宿舍</label><input id="epDorm" value="'+(myInfo.dormitory||'')+'"></div><div class="btn-group"><button class="btn btn-pri" onclick="saveProfile()">💾 保存</button><button class="btn btn-out" onclick="showProfile()">← 返回</button></div></div></div>';
+}
+async function saveProfile(){
+    var n=g('epNick'),ph=g('epPhone'),dm=g('epDorm'),gd=g('epGender');
+    if(!n)return toast('昵称不能为空','err');
+    myInfo.nickname=n;myInfo.phone=ph;myInfo.dormitory=dm;myInfo.gender=gd;
+    await fetch(API+'/api/profile/save',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({nickname:n,phone:ph,dormitory:dm,gender:gd,avatar:myInfo.avatar,bg:myInfo.bg||''})});
+    updateNavUI();
+    showProfile();
+    toast('资料已更新！','ok');
+}
+function logout(){token='';localStorage.removeItem('token');location.reload()}
+function showReg(){document.getElementById('loginFm').style.display='none';document.getElementById('regFm').style.display='block';if(!_schoolsCache)loadSchools()}
+function loadLoginHistory(){
+    var history=JSON.parse(localStorage.getItem('loginHistory')||'[]');
+    var sel=document.getElementById('lUserSelect');
+    sel.innerHTML='<option value="">▾</option>';
+    history.forEach(function(h){
+        var opt=document.createElement('option');
+        opt.value=h.username;opt.textContent=h.nickname+' ('+h.username+')';
+        if(h.rememberPwd)opt.dataset.pwd=h.password;
+        sel.appendChild(opt);
+    });
+}
+function onUserSelect(){
+    var sel=document.getElementById('lUserSelect');
+    var opt=sel.options[sel.selectedIndex];
+    if(!opt||!opt.value)return;
+    document.getElementById('lUser').value=opt.value;
+    document.getElementById('lPwd').value='';
+    document.getElementById('lRemember').checked=false;
+    if(opt.dataset.pwd){
+        document.getElementById('lPwd').value=opt.dataset.pwd;
+        document.getElementById('lRemember').checked=true;
+    }
+    sel.value='';
+}
+
+function saveLoginHistory(uname,pwd,nickname,remember){
+    var history=JSON.parse(localStorage.getItem('loginHistory')||'[]');
+    history=history.filter(function(h){return h.username!==uname});
+    history.unshift({username:uname,password:remember?pwd:'',nickname:nickname,rememberPwd:!!remember});
+    if(history.length>20)history=history.slice(0,20);
+    localStorage.setItem('loginHistory',JSON.stringify(history));
+}
+function showLogin(){document.getElementById('loginFm').style.display='block';document.getElementById('regFm').style.display='none'}
+var _schoolsCache=null,_schoolsLoaded=false;
+function loadSchools(){
+    if(!_schoolsLoaded){_schoolsLoaded=true;
+    _schoolsCache={
+        '北京':['北京大学','清华大学','中国人民大学','北京航空航天大学','北京理工大学','北京邮电大学','北京师范大学','中国农业大学','中央民族大学','北京交通大学','北京科技大学','北京化工大学','北京工业大学','北京林业大学','北京中医药大学','北京外国语大学','中国传媒大学','中央财经大学','对外经济贸易大学','中国政法大学','华北电力大学','中国矿业大学(北京)','中国石油大学(北京)','中国地质大学(北京)','北京体育大学','中央音乐学院','中央美术学院','中国人民公安大学','外交学院','北京协和医学院','首都师范大学','首都医科大学','北京工商大学','北京建筑大学','北方工业大学','北京信息科技大学','北京联合大学','其他本科院校'],
+        '天津':['天津大学','南开大学','天津医科大学','河北工业大学','天津工业大学','天津师范大学','天津科技大学','天津理工大学','天津财经大学','中国民航大学','天津外国语大学','天津商业大学','天津职业技术师范大学','天津城建大学','天津农学院','其他本科院校'],
+        '河北':['燕山大学','河北大学','河北工业大学','河北师范大学','河北医科大学','河北农业大学','华北理工大学','石家庄铁道大学','河北科技大学','河北经贸大学','河北工程大学','河北地质大学','河北北方学院','承德医学院','河北科技师范学院','廊坊师范学院','唐山师范学院','邯郸学院','其他本科院校'],
+        '山西':['山西大学','太原理工大学','中北大学','山西医科大学','山西财经大学','山西师范大学','山西农业大学','太原科技大学','长治医学院','山西大同大学','运城学院','晋中学院','其他本科院校'],
+        '内蒙古':['内蒙古大学','内蒙古工业大学','内蒙古师范大学','内蒙古农业大学','内蒙古医科大学','内蒙古科技大学','内蒙古财经大学','内蒙古民族大学','赤峰学院','其他本科院校'],
+        '辽宁':['大连理工大学','东北大学','大连海事大学','辽宁大学','东北财经大学','中国医科大学','大连医科大学','沈阳药科大学','沈阳农业大学','辽宁师范大学','沈阳工业大学','沈阳建筑大学','大连交通大学','大连工业大学','沈阳航空航天大学','渤海大学','辽宁工程技术大学','沈阳理工大学','大连外国语大学','辽宁科技大学','大连大学','其他本科院校'],
+        '吉林':['吉林大学','东北师范大学','长春理工大学','延边大学','吉林农业大学','长春工业大学','东北电力大学','吉林财经大学','吉林师范大学','北华大学','长春中医药大学','吉林建筑大学','长春大学','其他本科院校'],
+        '黑龙江':['哈尔滨工业大学','哈尔滨工程大学','黑龙江大学','东北林业大学','东北农业大学','哈尔滨医科大学','哈尔滨理工大学','黑龙江中医药大学','哈尔滨师范大学','哈尔滨商业大学','齐齐哈尔大学','佳木斯大学','东北石油大学','黑龙江科技大学','其他本科院校'],
+        '上海':['复旦大学','上海交通大学','同济大学','华东师范大学','上海财经大学','华东理工大学','东华大学','上海大学','上海外国语大学','上海理工大学','上海海事大学','华东政法大学','上海师范大学','上海中医药大学','上海海洋大学','上海电力大学','上海对外经贸大学','上海工程技术大学','其他本科院校'],
+        '江苏':['南京大学','东南大学','南京航空航天大学','南京理工大学','苏州大学','江南大学','中国矿业大学','河海大学','南京农业大学','南京师范大学','中国药科大学','南京工业大学','南京邮电大学','南京信息工程大学','南京林业大学','江苏大学','扬州大学','南通大学','江苏师范大学','常州大学','南京财经大学','南京审计大学','苏州科技大学','其他本科院校'],
+        '浙江':['浙江大学','浙江工业大学','杭州电子科技大学','宁波大学','浙江师范大学','浙江理工大学','温州医科大学','浙江工商大学','杭州师范大学','中国计量大学','温州大学','浙江财经大学','浙江农林大学','浙江海洋大学','嘉兴大学','其他本科院校'],
+        '安徽':['中国科学技术大学','合肥工业大学','安徽大学','安徽师范大学','安徽医科大学','安徽农业大学','安徽工业大学','安徽理工大学','安徽财经大学','淮北师范大学','安徽建筑大学','安徽工程大学','安徽中医药大学','安庆师范大学','其他本科院校'],
+        '福建':['厦门大学','福州大学','福建师范大学','华侨大学','福建农林大学','集美大学','福建医科大学','福建中医药大学','闽南师范大学','厦门理工学院','泉州师范学院','其他本科院校'],
+        '江西':['南昌大学','江西财经大学','江西师范大学','华东交通大学','江西理工大学','东华理工大学','南昌航空大学','江西农业大学','江西中医药大学','赣南师范大学','景德镇陶瓷大学','井冈山大学','九江学院','其他本科院校'],
+        '山东':['山东大学','中国海洋大学','中国石油大学(华东)','青岛大学','济南大学','山东师范大学','山东科技大学','山东农业大学','青岛科技大学','曲阜师范大学','山东财经大学','烟台大学','鲁东大学','青岛理工大学','山东理工大学','聊城大学','临沂大学','山东建筑大学','齐鲁工业大学','其他本科院校'],
+        '河南':['郑州大学','河南大学','河南理工大学','河南师范大学','河南农业大学','河南科技大学','河南工业大学','华北水利水电大学','河南财经政法大学','郑州轻工业大学','中原工学院','信阳师范大学','新乡医学院','南阳师范学院','其他本科院校'],
+        '湖北':['武汉大学','华中科技大学','武汉理工大学','华中师范大学','华中农业大学','中国地质大学(武汉)','中南财经政法大学','武汉科技大学','湖北大学','长江大学','武汉工程大学','湖北工业大学','武汉纺织大学','三峡大学','武汉轻工大学','湖北师范大学','湖北民族大学','其他本科院校'],
+        '湖南':['中南大学','湖南大学','国防科技大学','湘潭大学','长沙理工大学','湖南师范大学','湖南农业大学','中南林业科技大学','南华大学','湖南科技大学','湖南工业大学','吉首大学','湖南工商大学','湖南理工学院','衡阳师范学院','其他本科院校'],
+        '广东':['中山大学','华南理工大学','暨南大学','深圳大学','华南师范大学','南方科技大学','华南农业大学','广东工业大学','广州大学','汕头大学','广东外语外贸大学','广州医科大学','南方医科大学','广东财经大学','东莞理工学院','五邑大学','广东海洋大学','仲恺农业工程学院','其他本科院校'],
+        '广西':['广西大学','广西师范大学','桂林电子科技大学','广西医科大学','桂林理工大学','广西民族大学','广西中医药大学','广西科技大学','南宁师范大学','北部湾大学','广西财经学院','玉林师范学院','其他本科院校'],
+        '海南':['海南大学','海南师范大学','海南医科大学','海南热带海洋学院','其他本科院校'],
+        '重庆':['重庆大学','西南大学','重庆邮电大学','重庆交通大学','重庆医科大学','西南政法大学','四川外国语大学','重庆师范大学','重庆理工大学','重庆工商大学','重庆科技大学','重庆文理学院','长江师范学院','重庆三峡学院','重庆第二师范学院','其他本科院校'],
+        '四川':['四川大学','电子科技大学','西南交通大学','西南财经大学','四川农业大学','西南石油大学','成都理工大学','成都中医药大学','四川师范大学','西南科技大学','西华大学','西南民族大学','成都信息工程大学','西华师范大学','四川轻化工大学','西南医科大学','川北医学院','成都大学','中国民用航空飞行学院','其他本科院校'],
+        '贵州':['贵州大学','贵州师范大学','贵州医科大学','贵州财经大学','贵州民族大学','遵义医科大学','贵州中医药大学','贵州师范学院','贵阳学院','其他本科院校'],
+        '云南':['云南大学','昆明理工大学','云南师范大学','云南财经大学','云南农业大学','昆明医科大学','云南民族大学','西南林业大学','大理大学','曲靖师范学院','玉溪师范学院','其他本科院校'],
+        '西藏':['西藏大学','西藏民族大学','西藏农牧学院','其他本科院校'],
+        '陕西':['西安交通大学','西北工业大学','西安电子科技大学','陕西师范大学','西北大学','长安大学','西北农林科技大学','西安理工大学','西安建筑科技大学','陕西科技大学','西安科技大学','西北政法大学','西安外国语大学','西安工业大学','西安石油大学','延安大学','西安邮电大学','其他本科院校'],
+        '甘肃':['兰州大学','兰州理工大学','西北师范大学','兰州交通大学','甘肃农业大学','西北民族大学','兰州财经大学','甘肃政法大学','甘肃中医药大学','天水师范学院','河西学院','其他本科院校'],
+        '青海':['青海大学','青海师范大学','青海民族大学','其他本科院校'],
+        '宁夏':['宁夏大学','北方民族大学','宁夏医科大学','其他本科院校'],
+        '新疆':['新疆大学','石河子大学','新疆师范大学','新疆医科大学','新疆农业大学','塔里木大学','新疆财经大学','喀什大学','伊犁师范大学','其他本科院校'],
+    };}
+    var prov=document.getElementById('rProvince').value;
+    var keyMap={'北京市':'北京','天津市':'天津','河北省':'河北','山西省':'山西','内蒙古自治区':'内蒙古','辽宁省':'辽宁','吉林省':'吉林','黑龙江省':'黑龙江','上海市':'上海','江苏省':'江苏','浙江省':'浙江','安徽省':'安徽','福建省':'福建','江西省':'江西','山东省':'山东','河南省':'河南','湖北省':'湖北','湖南省':'湖南','广东省':'广东','广西壮族自治区':'广西','海南省':'海南','重庆市':'重庆','四川省':'四川','贵州省':'贵州','云南省':'云南','西藏自治区':'西藏','陕西省':'陕西','甘肃省':'甘肃','青海省':'青海','宁夏回族自治区':'宁夏','新疆维吾尔自治区':'新疆'};
+    prov=keyMap[prov]||prov;
+    var sel=document.getElementById('rSchool');
+    if(!prov){sel.innerHTML='<option value="">先选择省份</option>';return}
+    sel.innerHTML='<option value="">选择学校</option>'+(_schoolsCache[prov]||['其他院校']).map(function(s){return'<option>'+s+'</option>'}).join('');
+}
+
+// ===== 任务列表 =====
+async function loadTasks(){
+    if(curTab==='forum'){loadForum();return}
+    if(curTab==='msg'){loadMsgInbox();return}
+    if(curTab==='chat'){loadChatView();return}
+    document.getElementById('cats').style.display='';
+    updateStatusCats();
+    var status=curTab==='all'?(curSubStatus||''):curTab;
+    var r,d,tasks=[];
+    try{r=await fetch(API+'/api/tasks?category='+encodeURIComponent(curCat)+'&status='+encodeURIComponent(status),{headers:{'Authorization':'Bearer '+token}})}
+    catch(e){document.getElementById('taskList').innerHTML='<div style="padding:50px;text-align:center;color:var(--gray)">⚠️ 加载失败</div>';return}
+    try{d=await r.json()}catch(e){d={}}
+    tasks=d.data||[];
+    catsRender();
+    var kw=(document.getElementById('searchInput')?document.getElementById('searchInput').value:'').toLowerCase();
+    if(kw){tasks=tasks.filter(function(t){return(t.title||''+t.description||'').toLowerCase().indexOf(kw)>=0})}
+    var list=document.getElementById('taskList');
+    var html='<button class="btn btn-pri w-full" style="margin-bottom:12px;padding:12px;font-size:1em" onclick="showPub()">📝 发布互助</button>';
+    if(!tasks.length){list.innerHTML=html+'<div style="text-align:center;color:var(--gray);padding:50px">📭 '+(kw?'没有匹配的任务':'暂无任务')+'</div>';return}
+    var sm={open:'待接单',accepted:'已接单',done:'已完成',cancelled:'已取消'};
+    var sc={open:'sts-open',accepted:'sts-accepted',done:'sts-done',cancelled:'sts-cancelled'};
+    html+=tasks.map(function(t){
+        var isPub=myInfo&&t.publisher_id===myInfo.user_id,isHlp=myInfo&&t.helper_id===myInfo.user_id,act='';
+        if(t.status==='open'&&!isPub)act='<button class="btn btn-pri btn-sm" onclick="event.stopPropagation();accept('+t.task_id+')">🤝 接单</button>';
+        if(t.status==='accepted'){if(isPub||isHlp)act='<button class="btn btn-green btn-sm" onclick="event.stopPropagation();done('+t.task_id+')">✅ 结单</button> <button class="btn btn-red btn-sm" onclick="event.stopPropagation();cancel('+t.task_id+')">❌ 取消</button> <button class="btn btn-out btn-sm" onclick="event.stopPropagation();detail('+t.task_id+')">💬 聊天</button>';else act='<span style="color:var(--gray);font-size:.8em">已被他人接单</span>'}
+        if(t.status==='open'&&isPub)act='<button class="btn btn-red btn-sm" onclick="event.stopPropagation();cancel('+t.task_id+')">❌ 取消</button>';
+        if(t.status==='cancelled'&&(isPub||isHlp))act='<button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteTask('+t.task_id+')">🗑️ 删除</button>';
+        if(t.status==='done'&&(isPub||isHlp))act='<button class="btn btn-out btn-sm" onclick="event.stopPropagation();detail('+t.task_id+')">⭐ 评价</button> <button class="btn btn-red btn-sm" onclick="event.stopPropagation();deleteTask('+t.task_id+')">🗑️ 删除</button>';
+        var av=t.pub_avatar||'😊',avHtml=av.indexOf('<img>')===0?'<img src="'+av.substring(5)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':av;
+        var dl=t.deadline?('<span>⏰ '+t.deadline.substring(0,4)+'年'+parseInt(t.deadline.substring(5,7))+'月'+parseInt(t.deadline.substring(8,10))+'日前</span>'):'';
+        return'<div class="task-card" onclick="detail('+t.task_id+')"><div class="thd"><div class="pav" style="overflow:hidden">'+avHtml+'</div><span class="pnm">'+t.pub_name+'</span><span class="badge">'+t.category+'</span><span style="margin-left:auto;font-size:.75em" class="'+(sc[t.status]||'')+'">'+(sm[t.status]||t.status)+'</span></div><div class="ttl">'+t.title+'</div><div class="dsc">'+(t.description||'')+(t.help_name?'<span style="color:var(--green)"> 🤝 '+t.help_name+'</span>':'')+'</div><div class="tft"><span>📍 '+(t.location||'不限')+'</span><span class="rwd">💰 '+t.reward+'</span><span>🕐 '+(t.create_time||'').substring(5,16)+'</span>'+dl+'</div>'+(act?'<div class="btn-group" style="margin-top:8px">'+act+'</div>':'')+'</div>';
+    }).join('');
+    list.innerHTML=html;
+}
+var _showMoreCats=false;
+function catsRender(){
+    var allCats=['全部','快递','打印','代购','带饭','问询','维修','拼车','借物','学习','运动','其他'];
+    var showCats=_showMoreCats?allCats:allCats.slice(0,5);
+    var html=showCats.map(function(c){return'<span class="cat'+(curCat===c||(c==='全部'&&!curCat)?' active':'')+'" onclick="curCat=\''+(c==='全部'?'':c)+'\';loadTasks()">'+c+'</span>'}).join('');
+    html+='<span class="cat" onclick="_showMoreCats=!_showMoreCats;catsRender()">'+(_showMoreCats?'收起':'更多')+' ▾</span>';
+    document.getElementById('cats').innerHTML=html;
+}
+var curSubStatus='';
+function setTab(s,e){curTab=s;curSubStatus='';document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});e.classList.add('active');var hide=s==='forum'||s==='msg'||s==='chat';var el=document.getElementById('cats');if(el)el.style.display=hide?'none':'';el=document.getElementById('statusCats');if(el)el.style.display=hide?'none':'';el=document.getElementById('searchInput');if(el){el.style.display=hide?'none':'';el.value=''};loadTasks()}
+function setSubStatus(s){curSubStatus=s;loadTasks();updateStatusCats()}
+function updateStatusCats(){var cats=document.getElementById('statusCats');if(curTab!=='all'){cats.style.display='none';return}cats.style.display='flex';var items=['全部','待接单','进行中','已完成'];cats.innerHTML=items.map(function(s,i){var v=i===0?'':'open.accepted.done'.split('.')[i-1];return'<span class="cat'+(curSubStatus===v||(!curSubStatus&&i===0)?' active':'')+'" onclick="setSubStatus(\''+v+'\')">'+s+'</span>'}).join('');}
+function searchTasks(){loadTasks()}
+
+// ===== 发布任务 =====
+function showPub(){
+    document.getElementById('modalBox').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal"><h3>📝 发布互助任务</h3><p style="color:var(--gray);font-size:.8em;margin-bottom:10px">* 为必填项</p>
+    <div class="fg"><label>标题 *</label><input id="pubTitle" placeholder="必填"></div>
+    <div class="fg"><label>分类 *</label><select id="pubCat"><option value="">请选择</option><option>快递</option><option>打印</option><option>代购</option><option>带饭</option><option>问询</option><option>维修</option><option>拼车</option><option>借物</option><option>学习</option><option>运动</option><option>其他</option></select></div>
+    <div class="fg"><label>描述</label><textarea id="pubDesc"></textarea></div>
+    <div class="fg"><label>报酬 *（元）</label><input id="pubReward" type="number" min="0.01" step="0.01" placeholder="必填，如：10" style="width:100%;padding:10px 14px;border:1px solid #ddd;border-radius:8px;font-size:.95em"></div>
+    <div class="fg"><label>地点 *</label><select id="pubLoc"><option value="">选择地点</option><optgroup label="明理苑"><option>明理苑1舍</option><option>明理苑2舍</option><option>明理苑3舍</option><option>明理苑4舍</option><option>明理苑5舍</option><option>明理苑6舍</option><option>明理苑7舍</option><option>明理苑8舍</option><option>明理苑9舍</option></optgroup><optgroup label="宁静苑"><option>宁静苑1舍</option><option>宁静苑2舍</option><option>宁静苑3舍</option><option>宁静苑4舍</option><option>宁静苑5舍</option><option>宁静苑6舍</option><option>宁静苑7舍</option><option>宁静苑8舍</option><option>宁静苑9舍</option><option>宁静苑10舍</option></optgroup><optgroup label="知行苑"><option>知行苑1舍</option><option>知行苑4舍</option><option>知行苑5舍</option><option>知行苑6舍</option><option>知行苑7舍</option><option>知行苑8舍</option></optgroup><optgroup label="兴业苑"><option>兴业苑1舍</option><option>兴业苑2舍</option><option>兴业苑3舍</option><option>兴业苑4舍</option><option>兴业苑5舍</option><option>兴业苑6舍</option><option>兴业苑7舍</option><option>兴业苑8舍</option><option>兴业苑9舍</option></optgroup><optgroup label="明志苑（电梯）"><option>明志苑1舍</option><option>明志苑2舍</option><option>明志苑3舍</option></optgroup><option>图书馆</option><option>食堂</option><option>教学楼</option><option>菜鸟驿站</option><option>校医院</option><option>篮球场</option><option>校门口</option><option>其他</option></select></div>
+    <div class="fg"><label>截止日期 *</label><div style="display:flex;gap:5px"><select id="pubDeadlineY" style="flex:1"><option value="">年</option></select><select id="pubDeadlineM" style="flex:1"><option value="">月</option></select><select id="pubDeadlineD" style="flex:1"><option value="">日</option></select></div></div>
+    <div class="btn-group"><button class="btn btn-pri" onclick="pubTask()">发布</button><button class="btn btn-out" onclick="c()">取消</button></div></div></div>`;
+    var yy=document.getElementById('pubDeadlineY'),mm=document.getElementById('pubDeadlineM'),dd=document.getElementById('pubDeadlineD');
+    var yr=new Date().getFullYear();
+    for(var i=yr;i<yr+3;i++) yy.innerHTML+='<option>'+i+'</option>';
+    for(var i=1;i<=12;i++) mm.innerHTML+='<option value="'+i+'">'+i+'月</option>';
+    mm.onchange=function(){ updateDays() };
+    yy.onchange=function(){ updateDays() };
+    function updateDays(){
+        var y=parseInt(yy.value)||yr,m=parseInt(mm.value)||1;
+        var maxDay=new Date(y,m,0).getDate();
+        dd.innerHTML='<option value="">日</option>';
+        for(var i=1;i<=maxDay;i++) dd.innerHTML+='<option>'+i+'</option>';
+    }
+    updateDays();
+}
+async function pubTask(){
+    var title=g('pubTitle'),cat=g('pubCat'),loc=g('pubLoc');
+    var yy=g('pubDeadlineY'),mm=g('pubDeadlineM'),dd=g('pubDeadlineD'),deadline='';
+    if(yy&&mm&&dd) deadline=yy+'-'+('0'+parseInt(mm)).slice(-2)+'-'+('0'+parseInt(dd)).slice(-2);
+    var reward=parseFloat(g('pubReward'));
+    if(!title)return toast('请填写标题','err');
+    if(!cat)return toast('请选择分类','err');
+    if(isNaN(reward)||reward<=0)return toast('请输入有效报酬金额','err');
+    if(!loc)return toast('请选择地点','err');
+    if(!deadline)return toast('请选择截止日期','err');
+    reward=reward.toFixed(2)+'元';
+    const body={title:title,category:cat,description:g('pubDesc'),reward:reward,location:loc,deadline:deadline};
+    const r=await fetch(API+'/api/task/create',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(body)});
+    const d=await r.json();toast(d.msg,d.ok?'ok':'err');if(d.ok){c();loadTasks()}
+}
+
+// ===== 论坛 =====
+async function loadForum(){
+    document.getElementById('cats').style.display='none';
+    document.getElementById('searchInput').style.display='none';
+    const r=await fetch(API+'/api/forum',{headers:{'Authorization':'Bearer '+token}});
+    const d=await r.json();
+    var list=document.getElementById('taskList');
+    if(!d.data||!d.data.length){list.innerHTML='<div style="text-align:center;color:var(--gray);padding:50px">📭 暂无帖子<button class="btn btn-pri btn-sm" style="margin-left:10px" onclick="showForumPost()">发帖</button></div>';return}
+    list.innerHTML='<button class="btn btn-pri" style="margin-bottom:15px" onclick="showForumPost()">📝 发帖</button>'+d.data.map(function(p){
+        var isMine=myInfo&&p.author_id===myInfo.user_id;
+return'<div class="task-card" onclick="forumDetail('+p.post_id+')"><div class="thd"><div class="pav" style="overflow:hidden">'+((p.author_avatar||'😊').startsWith('<img>')?'<img src="'+(p.author_avatar||'😊').slice(5)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':(p.author_avatar||'😊'))+'</div><span class="pnm" style="cursor:pointer;color:var(--pri);text-decoration:underline" onclick="event.stopPropagation();showUserInfo('+p.author_id+')">'+p.author_name+'</span><span style="margin-left:auto;font-size:.75em;color:var(--gray)">🕐 '+p.create_time.substring(5,16)+' 💬 '+(p.reply_count||0)+'回复'+(isMine?' <span style="color:var(--red);cursor:pointer;font-size:.85em" onclick="event.stopPropagation();deleteForumPost('+p.post_id+')">🗑️</span>':'')+'</span></div><div class="ttl">'+p.title+'</div><div class="dsc">'+p.content+'</div></div>';
+    }).join('');
+}
+function showForumPost(){
+    document.getElementById('modalBox').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal"><h3>📝 发帖</h3><div class="fg"><label>标题 *</label><input id="fpTitle"></div><div class="fg"><label>内容</label><textarea id="fpContent" style="min-height:120px"></textarea></div><div class="btn-group"><button class="btn btn-pri" onclick="forumCreate()">发布</button><button class="btn btn-out" onclick="c()">取消</button></div></div></div>';
+}
+async function forumCreate(){
+    var t=g('fpTitle'),c=g('fpContent');if(!t)return toast('请输入标题','err');
+    const r=await fetch(API+'/api/forum/create',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({title:t,content:c})});
+    const d=await r.json();toast(d.msg,d.ok?'ok':'err');if(d.ok){c();loadForum()}
+}
+async function forumDetail(pid){
+    const r=await fetch(API+'/api/forum/'+pid,{headers:{'Authorization':'Bearer '+token}});
+    const d=await r.json();if(!d.data)return;
+    var p=d.data.post,rs=d.data.replies||[];
+    var totalReplies=countReplies(rs);
+    document.getElementById('modalBox').innerHTML='<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal" style="max-width:650px"><h3>'+p.title+'</h3><p style="color:var(--gray);margin-bottom:10px">👤 <span style="cursor:pointer;color:var(--pri);text-decoration:underline" onclick="event.stopPropagation();showUserInfo('+p.author_id+')">'+p.author_name+'</span> | 🕐 '+p.create_time.substring(0,16)+(myInfo&&p.author_id===myInfo.user_id?' | <span style="color:var(--red);cursor:pointer" onclick="if(confirm(\'删除帖子？\')){deleteForumPost('+p.post_id+');c()}">🗑️ 删除</span>':'')+'</p><p style="margin-bottom:15px">'+p.content+'</p><hr style="margin:10px 0"><h4>💬 评论 ('+totalReplies+')</h4><div class="chat-box" style="max-height:400px">'+(rs.length?renderReplies(rs,pid):'<div style="color:var(--gray);text-align:center;padding:20px">暂无评论</div>')+'</div><div class="chat-send"><input id="frInput" placeholder="写下评论..." onkeydown="if(event.key===\'Enter\')forumReply('+pid+')"><button onclick="forumReply('+pid+')">评论</button></div><div class="btn-group" style="margin-top:10px"><button class="btn btn-out" onclick="c()">关闭</button></div></div></div>';
+    setTimeout(function(){var b=document.querySelector('.chat-box');if(b)b.scrollTop=b.scrollHeight},200);
+}
+var _replyPid=null,_replyParent=null;
+function replyTo(pid,parentId,authorName){
+    _replyPid=pid;_replyParent=parentId||null;
+    var input=document.getElementById('frInput');if(!input)return;
+    input.placeholder='回复 @'+authorName+' ...';
+    input.focus();
+}
+function countReplies(replies){
+    var n=0;replies.forEach(function(r){n++;if(r.children)n+=countReplies(r.children)});return n;
+}
+function renderReplies(replies,pid,depth){
+    depth=depth||0;
+    return replies.map(function(r){
+        var av=r.author_avatar||'😊';
+        var avHtml=av.startsWith('<img>')?'<img src="'+av.slice(5)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':av;
+        var margin=depth*20;
+        var childHtml='';
+        if(r.children&&r.children.length)childHtml=renderReplies(r.children,pid,depth+1);
+        return'<div style="margin-left:'+margin+'px;margin-bottom:10px;border-left:'+(depth>0?'2px solid #e0e0e0':'')+';padding-left:'+(depth>0?'10px':'')+'"><div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><div style="width:24px;height:24px;border-radius:50%;background:#e8e8ff;display:flex;align-items:center;justify-content:center;font-size:.8em;overflow:hidden">'+avHtml+'</div><span style="font-size:.85em;font-weight:bold;cursor:pointer;color:var(--pri)" onclick="event.stopPropagation();showUserInfo('+r.author_id+')">'+r.author_name+'</span><span style="font-size:.7em;color:var(--gray);margin-left:auto">'+r.create_time.substring(5,16)+'</span></div><div style="font-size:.9em;margin-bottom:4px">'+r.content+'</div><span style="font-size:.75em;color:var(--pri);cursor:pointer" onclick="replyTo('+pid+','+r.reply_id+',\''+r.author_name+'\')">↩ 回复</span>'+childHtml+'</div>';
+    }).join('');
+}
+async function forumReply(pid){
+    var input=document.getElementById('frInput');if(!input||!input.value.trim())return;
+    var parent=_replyParent||null;
+    const r=await fetch(API+'/api/forum/reply',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({post_id:parseInt(pid),parent_id:parent,content:input.value})});
+    const d=await r.json();if(d.ok){_replyParent=null;forumDetail(pid)}else toast(d.msg,'err');
+}
+
+// ===== 任务详情 =====
+async function detail(id){
+    const r=await fetch(API+'/api/task/'+id,{headers:{'Authorization':'Bearer '+token}});
+    const d=await r.json();
+    const t=d.data;
+    if(!t)return;
+    const isMe=myInfo&&t.publisher_id===myInfo.user_id;
+    const isHelper=myInfo&&t.helper_id===myInfo.user_id;
+    let btns='';
+    if(t.status==='open'&&!isMe) btns+=`<button class="btn btn-pri" onclick="accept(${id})">🤝 接单</button>`;
+    if(t.status==='accepted'&&(isMe||isHelper)) btns+=`<button class="btn btn-green" onclick="done(${id})">✅ 确认完成</button>`;
+    if((t.status==='open'||t.status==='accepted')&&isMe) btns+=`<button class="btn btn-red" onclick="cancel(${id})">❌ 取消</button>`;
+    
+    document.getElementById('modalBox').innerHTML=`<div class="modal-overlay" onclick="if(event.target===this)c()"><div class="modal" style="max-width:600px">
+    <h3>${t.title}</h3><p style="color:var(--gray);margin-bottom:10px"><span style="cursor:pointer;color:var(--pri);text-decoration:underline" onclick="event.stopPropagation();showUserInfo(${t.publisher_id})">👤 ${t.pub_name}</span> | 📍 ${t.location||'不限'} | 💰 ${t.reward} | 🏷️ ${t.category}</p>
+    <p>${t.description||''}</p>${t.help_name?`<p style="color:var(--green);margin-top:5px">🤝 接单人：${t.help_name}</p>`:''}
+    <div class="btn-group">${btns}<button class="btn btn-out" onclick="c()">关闭</button></div>
+    ${(t.status==='accepted'||t.status==='done')?`<div style="margin-top:20px"><h4>💬 聊天</h4><div class="chat-box" id="chatBox"></div><div class="chat-send"><input id="chatInput" placeholder="输入..." onkeydown="if(event.key==='Enter')send(${id})"><button onclick="send(${id})">发送</button></div></div>`:''}
+    ${t.status==='done'?`<div style="margin-top:20px"><h4>⭐ 评价</h4><div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<span onclick="rateStar(${i})">★</span>`).join('')}</div>
+    <input id="rateCmt" placeholder="说点什么吧..." style="width:100%;padding:10px;margin-top:10px;border:1px solid #ddd;border-radius:8px">
+    <button class="btn btn-pri" style="margin-top:10px" onclick="submitRate(${id},${isMe?t.helper_id:t.publisher_id})">提交评价</button></div>`:''}
+    </div></div>`;
+    _rateScore=0;
+    if(t.status==='accepted'||t.status==='done') loadMsgs(id);
+}
+
+async function accept(id){
+    if((myInfo.points||80)<60){if(!confirm('⚠️ 你的信誉分低于60，接单将没有报酬。确定继续？'))return}
+    const r=await fetch(API+'/api/task/accept',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task_id:id})});
+    const d=await r.json();toast(d.msg,d.ok?'ok':'err');c();loadTasks()
+}
+async function done(id){
+    const r=await fetch(API+'/api/task/done',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task_id:id})});
+    const d=await r.json();toast(d.msg,d.ok?'ok':'err');c();loadTasks()
+}
+async function cancel(id){
+    const r=await fetch(API+'/api/task/cancel',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task_id:id})});
+    const d=await r.json();toast(d.msg,d.ok?'ok':'err');
+    if(d.ok){c();loadTasks()}
+}
+async function loadMsgs(tid){
+    const r=await fetch(API+'/api/messages?task_id='+tid,{headers:{'Authorization':'Bearer '+token}});
+    const d=await r.json();const box=document.getElementById('chatBox');if(!box)return;
+    box.innerHTML=(d.data||[]).map(m=>`<div class="chat-msg ${m.sender_id===myInfo.user_id?'me':'other'}"><div class="bubble">${m.content}</div><div class="time">${m.sender_name} · ${(m.create_time||'').substring(11,19)}</div></div>`).join('');
+    box.scrollTop=box.scrollHeight;
+}
+async function send(tid){
+    const input=document.getElementById('chatInput');if(!input||!input.value.trim())return;
+    const r0=await fetch(API+'/api/task/'+tid,{headers:{'Authorization':'Bearer '+token}});
+    const d0=await r0.json();
+    const t=d0.data;
+    const receiver=t?(t.publisher_id===myInfo.user_id?t.helper_id:t.publisher_id):0;
+    await fetch(API+'/api/message/send',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task_id:tid,receiver_id:receiver,content:input.value})});
+    input.value='';loadMsgs(tid);
+}
+function rateStar(s){_rateScore=s;document.querySelectorAll('#stars span').forEach((e,i)=>e.classList.toggle('on',i<s))}
+async function submitRate(tid,ratedId){
+    if(!_rateScore)return toast('请先评分','err');
+    const r=await fetch(API+'/api/rating/add',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task_id:tid,rated_id:ratedId,score:_rateScore,comment:document.getElementById('rateCmt')?.value||''})});
+    const d=await r.json();toast(d.msg,d.ok?'ok':'err');if(d.ok)c()
+}
+
+var _chatUid=null,_chatName='';
+async function loadMsgInbox(){
+    var list=document.getElementById('taskList');
+    try{var r=await fetch(API+'/api/msg/inbox',{headers:{'Authorization':'Bearer '+token}});var d=await r.json()}
+    catch(e){list.innerHTML='<div style="text-align:center;padding:50px;color:var(--gray)">⚠️ 加载失败</div>';return}
+    if(!d.data||!d.data.length){list.innerHTML='<div style="text-align:center;padding:50px;color:var(--gray)">📭 暂无消息</div>';return}
+    list.innerHTML=d.data.map(function(c){
+        var av=c.avatar||'😊',avHtml=av.indexOf('<img>')===0?'<img src="'+av.substring(5)+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover">':av;
+        var unread=c.unread?'<span style="background:#ef4444;color:#fff;border-radius:10px;padding:1px 7px;font-size:.75em;margin-left:5px">'+c.unread+'</span>':'';
+        return'<div class="task-card" onclick="openChat('+c.contact_id+',\''+(c.nickname||'').replace(/'/g,"\\'")+'\')"><div class="thd"><div class="pav" style="overflow:hidden;font-size:1.2em">'+avHtml+'</div><div><span class="pnm" style="font-weight:bold">'+c.nickname+unread+'</span><br><span style="color:var(--gray);font-size:.8em">'+(c.last_msg||'').substring(0,40)+'</span></div><span style="margin-left:auto;font-size:.7em;color:var(--gray)">'+(c.last_time||'').substring(5,16)+'</span></div></div>';
+    }).join('');
+}
+function toggleChatMenu(e){e.stopPropagation();var m=document.getElementById('chatMenu');if(m)m.style.display=m.style.display==='block'?'none':'block'}
+document.addEventListener('click',function(){var m=document.getElementById('chatMenu');if(m)m.style.display='none'})
+async function deleteForumPost(pid){if(!confirm('确定删除这条帖子？'))return;var r=await fetch(API+'/api/forum/delete',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({post_id:pid})});var d=await r.json();toast(d.msg,d.ok?'ok':'err');if(d.ok)loadForum()}
+function reportUser(uid){c();showComplaints()}
+async function deleteChat(uid){if(!confirm('确定删除与该用户的聊天记录？'))return;await fetch(API+'/api/msg/delete?uid='+uid,{headers:{'Authorization':'Bearer '+token}});document.getElementById('modalBox').innerHTML='';toast('聊天已删除','ok');curTab='msg';_chatUid=null;loadTasks()}
+function openChat(uid,name){
+    _chatUid=uid;_chatName=name;
+    curTab='chat';document.getElementById('cats').style.display='none';document.getElementById('statusCats').style.display='none';document.getElementById('searchInput').style.display='none';
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+    loadChatView();
+}
+async function loadChatView(){
+    var r=await fetch(API+'/api/msg/chat?uid='+_chatUid,{headers:{'Authorization':'Bearer '+token}});
+    var d=await r.json();
+    var list=document.getElementById('taskList');
+    if(!d.ok){list.innerHTML='<div style="text-align:center;padding:50px;color:var(--gray)">⚠️ 加载失败</div>';return}
+    list.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="color:var(--pri);cursor:pointer;font-size:.9em" onclick="curTab=\'msg\';loadTasks()">← 返回</span><b style="font-size:1.1em">💬 '+(d.data.partner.nickname||'')+'</b><span style="cursor:pointer;font-size:1.5em;position:relative;padding:4px 8px" onclick="toggleChatMenu(event)">···<div id="chatMenu" style="display:none;position:absolute;right:0;top:25px;background:#fff;border-radius:8px;box-shadow:0 2px 15px rgba(0,0,0,.15);min-width:130px;z-index:10;text-align:left;font-size:.65em"><div class="dm-item" style="font-size:.95em;padding:10px 14px" onclick="c();showUserInfo('+_chatUid+')">👤 个人信息</div><div class="dm-item red" style="font-size:.95em;padding:10px 14px" onclick="reportUser('+_chatUid+')">🚫 举报</div><div class="dm-item red" style="font-size:.95em;padding:10px 14px" onclick="deleteChat('+_chatUid+')">🗑️ 删除聊天</div></div></span></div>'
+        +'<div class="chat-box" id="chatViewBox" style="max-height:450px;min-height:300px">'
+        +(d.data.msgs||[]).map(function(m){var isMe=m.sender_id===myInfo.user_id;return'<div class="chat-msg'+(isMe?' me':'')+'"><div class="bubble">'+m.content+'</div><div class="time">'+(isMe?'我':(d.data.partner.nickname||''))+' · '+(m.create_time||'').substring(5,16)+'</div></div>'}).join('')
+        +'</div><div class="chat-send"><input id="chatInput2" placeholder="输入消息..." onkeydown="if(event.key===\'Enter\')sendChatMsg()"><button onclick="sendChatMsg()">发送</button></div>';
+    setTimeout(function(){var b=document.getElementById('chatViewBox');if(b)b.scrollTop=b.scrollHeight},200);
+}
+async function sendChatMsg(){
+    var input=document.getElementById('chatInput2');if(!input||!input.value.trim())return;
+    await fetch(API+'/api/message/send',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task_id:0,receiver_id:_chatUid,content:input.value})});
+    input.value='';loadChatView();
+}
+async function deleteTask(id){
+    if(!confirm('确定要永久删除这条任务吗？'))return;
+    var r=await fetch(API+'/api/task/delete',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({task_id:id})});
+    const d=await r.json();toast(d.msg,d.ok?'ok':'err');if(d.ok)loadTasks()
+}
+function c(){document.getElementById('modalBox').innerHTML=''}
+function g(id){return document.getElementById(id)?.value||''}
+function toast(m,t){const e=document.createElement('div');e.className='toast toast-'+t;e.textContent=m;document.getElementById('toastBox').appendChild(e);setTimeout(()=>e.remove(),2000)}
+</script>
+</body>
+</html>
