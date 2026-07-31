@@ -659,4 +659,4 @@ if __name__ == '__main__':
     print('  测试账号: 2756293642 / 123456 | 20位同学已在线')
     print('=' * 45)
     print('  ✅ 就绪，浏览器打开 http://localhost:9000')
-    http.server.HTTPServer(('0.0.0.0', 9000), Handler).serve_forever()
+    http.server.HTTPServer(('0.0.0.0', int(os.environ.get('PORT', 9000))), Handler).serve_forever()
